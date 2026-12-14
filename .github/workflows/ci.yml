@@ -58,7 +58,7 @@ on:
 
 # A new push to a pull request cancels that pull request's stale run.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -73,6 +73,9 @@ jobs:
     with:
       linux-only: true
       mutate: false
+      # `mutate: false` would skip this job too; it audits the `@pest-mutate-ignore` annotations
+      # without a mutation pass.
+      mutate-ignore: true
       mutate-paths: src
       # Reports, per test file a pull request changes, how it fares against the base branch's
       # source. It never gates. `tests/Unit` boots nothing; no other directory is measured yet.
@@ -94,7 +97,7 @@ jobs:
           node-version: '22'
 
       # Fails, naming the two entries, when docs/DECISIONS.md is out of order.
-      - run: node scripts/check-decision-log-order.mjs
+      - run: node .claude/skills/decision-log/scripts/check-decision-log-order.mjs
 
 
   audit:
@@ -141,6 +144,30 @@ jobs:
 
       - run: npm ci
       - run: npm run test:scripts
+
+  # The shared spell check (the `spell-check` skill): cspell over prose and comments, against US
+  # English and project-words.txt. scripts/spell.mjs fails a run that checked too few files.
+  spell:
+    name: Spell check
+    runs-on: ubuntu-latest
+    # Budget kill-switch: see the RUN_REMOTE_CI note in the header.
+    if: vars.RUN_REMOTE_CI != 'false'
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      # `@statamic/cms` is a `file:` link into `vendor/statamic/cms`, so `npm ci` needs Composer's
+      # install first.
+      - uses: ./.github/actions/setup
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Pin npm to the engines floor
+        run: npm install -g npm@^11.10.0
+
+      - run: npm ci
+      - run: npm run spell
 
   built-assets:
     name: Built assets (resources/dist matches source)
@@ -214,8 +241,10 @@ jobs:
         with:
           php-version: '8.4'
 
+      # Test-only resolve of the oldest allowed versions, which advisories would otherwise
+      # rule out. Nothing installed here ships; every other install still blocks them.
       - name: Lower statamic/cms and its dependencies to their lowest allowed versions
-        run: composer update statamic/cms --prefer-lowest --with-all-dependencies --no-interaction --no-progress
+        run: composer update statamic/cms --prefer-lowest --with-all-dependencies --no-security-blocking --no-interaction --no-progress
 
       - name: Show the resolved statamic/cms
         run: composer show statamic/cms | grep -E '^(name|versions)'
@@ -247,7 +276,7 @@ jobs:
   # otherwise fail on those skips and block every merge, where the switch means "nothing ran".
   ci:
     name: CI
-    needs: [checks, decision-log, audit, scripts, built-assets, parallel-safe, compatibility-lowest, compatibility-php85]
+    needs: [checks, decision-log, audit, scripts, spell, built-assets, parallel-safe, compatibility-lowest, compatibility-php85]
     if: always() && vars.RUN_REMOTE_CI != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 5
