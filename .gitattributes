@@ -60,3 +60,5 @@
 /.cursor/ export-ignore
 /AGENTS.md export-ignore
 /.gitignore export-ignore
+/cspell.json export-ignore
+/project-words.txt export-ignore
