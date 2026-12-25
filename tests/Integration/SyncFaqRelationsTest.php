@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Statamic\Contracts\Entries\Entry as EntryContract;
+use Statamic\Entries\Entry as EntryInstance;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
 use Statamic\Stache\Stores\CollectionsStore;
@@ -31,6 +32,7 @@ beforeEach(function (): void {
 
     // Make and save an entry with an id, so a test can name it from the other side
     $this->makeEntry = function (string $collection, string $id, array $data): EntryContract {
+        /** @var EntryInstance $entry */
         $entry = Entry::make()->collection($collection)->id($id)->slug($id)->data($data);
         $entry->save();
 

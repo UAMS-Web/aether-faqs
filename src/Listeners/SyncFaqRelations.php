@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Faqs\Listeners;
 
-use Statamic\Contracts\Entries\Entry as EntryContract;
+use Statamic\Entries\Entry as EntryInstance;
 use Statamic\Events\EntrySaved;
 use Statamic\Facades\Entry;
 use UAMSWeb\Aether\Faqs\FaqCollections;
@@ -40,7 +40,7 @@ final class SyncFaqRelations
         $entry = $event->entry;
 
         // Leave every entry that is not an FAQ item or list alone
-        if (! $entry instanceof EntryContract) {
+        if (! $entry instanceof EntryInstance) {
             return;
         }
 
@@ -54,20 +54,20 @@ final class SyncFaqRelations
     /**
      * Make each entry of the other collection name the saved entry exactly when the saved entry names it.
      *
-     * @param  EntryContract  $saved  The entry just saved.
+     * @param  EntryInstance  $saved  The entry just saved.
      * @param  string  $savedField  The field on the saved entry that names the other collection's entries.
      * @param  string  $otherCollection  The handle of the other collection.
      * @param  string  $otherField  The field on the other collection's entries that names the saved entry's collection.
      */
-    private function sync(EntryContract $saved, string $savedField, string $otherCollection, string $otherField): void
+    private function sync(EntryInstance $saved, string $savedField, string $otherCollection, string $otherField): void
     {
         $savedId = (string) $saved->id();
         $named = $this->ids($saved->get($savedField));
 
-        foreach (Entry::query()->where('collection', $otherCollection)->get() as $other) {
-            if (! $other instanceof EntryContract) {
-                continue;
-            }
+        /** @var iterable<EntryInstance> $others */
+        $others = Entry::query()->where('collection', $otherCollection)->get();
+
+        foreach ($others as $other) {
 
             $otherId = (string) $other->id();
             $current = $this->ids($other->get($otherField));
@@ -100,7 +100,7 @@ final class SyncFaqRelations
         $values = is_array($value) ? $value : [$value];
 
         return array_values(array_map(
-            static fn (mixed $id): string => (string) (is_scalar($id) ? $id : ''),
+            static fn (mixed $id): string => (string) $id,
             array_filter($values, static fn (mixed $id): bool => is_string($id) && $id !== ''),
         ));
     }
