@@ -9,9 +9,11 @@ use Statamic\Events\EntryBlueprintFound;
 use Statamic\Events\EntrySaved;
 use Statamic\Facades\Blueprint;
 use Statamic\Providers\AddonServiceProvider;
+use Statamic\Tags\Tags;
 use UAMSWeb\Aether\Faqs\Console\Install;
 use UAMSWeb\Aether\Faqs\Listeners\AddFaqTabToBlueprints;
 use UAMSWeb\Aether\Faqs\Listeners\SyncFaqRelations;
+use UAMSWeb\Aether\Faqs\Tags\Faqs;
 
 /**
  * Service provider for the add-on.
@@ -54,6 +56,15 @@ class ServiceProvider extends AddonServiceProvider
     ];
 
     /**
+     * The Antlers tags the add-on registers.
+     *
+     * @var list<class-string<Tags>>
+     */
+    protected $tags = [
+        Faqs::class,
+    ];
+
+    /**
      * The listeners the add-on registers, by event.
      *
      * @var array<class-string, list<class-string>>
@@ -68,6 +79,9 @@ class ServiceProvider extends AddonServiceProvider
      */
     public function bootAddon(): void
     {
+        // One anchor registry per request, so repeated questions on a page get distinct ids
+        $this->app->scoped(FaqAnchors::class);
+
         // Serve the FAQ blueprints as the collections' own, with their handles unchanged. Statamic finds a
         // collection's files under the dotted name and reads each file under the slashed name it was asked
         // for (`Blueprint::in('collections/<handle>')`), so both names are registered.

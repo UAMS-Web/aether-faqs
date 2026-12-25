@@ -17,6 +17,16 @@ Once `aether-clinical` is installed, the add-on adds an **FAQs** tab to the loca
 
 To add the tab to another collection, list its blueprint under `blueprints` in `config/aether-faqs.php`. The [Reference](Reference.md) lists the setting.
 
+## Show an FAQ set on a page
+
+In the template, pass the stored set to the `faqs:accordion` tag. For the location example above, the set is stored under `faqs`:
+
+```antlers
+{{ faqs:accordion :value="faqs" }}
+```
+
+The tag renders the set's title and description, then each question as a collapsed `details` element. A question can be linked to by its id, `faq-<id>`, and a link to that id opens it. The tag renders nothing when the set has no questions. The [Reference](Reference.md) lists the markup and the focus style.
+
 ## Reference
 
 - [Reference](Reference.md): the command, the collections and the fieldset fields this guide used.
