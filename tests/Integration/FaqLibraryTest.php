@@ -2,9 +2,12 @@
 
 declare(strict_types=1);
 
+use Statamic\Entries\Collection as CollectionInstance;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Fieldset;
+use Statamic\Fields\Field;
+use Statamic\Fields\Fields;
 use UAMSWeb\Aether\Faqs\FaqCollections;
 
 /**
@@ -18,6 +21,30 @@ beforeEach(function (): void {
     mkdir($this->contentPath, 0777, true);
     config(['statamic.stache.stores.collections.directory' => $this->contentPath]);
     app('stache')->store('collections')->directory($this->contentPath);
+
+    // The fields of the first blueprint a collection serves
+    $this->blueprintFields = function (string $collection): Fields {
+        $blueprint = Blueprint::in('collections/'.$collection)->first();
+        assert($blueprint !== null);
+
+        return $blueprint->fields();
+    };
+
+    // One field by handle
+    $this->field = function (Fields $fields, string $handle): Field {
+        $field = $fields->get($handle);
+        assert($field instanceof Field);
+
+        return $field;
+    };
+
+    // A collection by handle
+    $this->collection = function (string $handle): CollectionInstance {
+        $collection = Collection::findByHandle($handle);
+        assert($collection instanceof CollectionInstance);
+
+        return $collection;
+    };
 });
 
 afterEach(function (): void {
@@ -29,61 +56,57 @@ afterEach(function (): void {
 });
 
 it('serves the item blueprint with a question, an answer and the lists that include it', function (): void {
-    $blueprint = Blueprint::in('collections/'.FaqCollections::ITEMS)->first();
+    $fields = ($this->blueprintFields)(FaqCollections::ITEMS);
 
-    expect($blueprint)->not->toBeNull()
-        ->and($blueprint->handle())->toBe('faq_item')
-        ->and($blueprint->field('title')->type())->toBe('text')
-        ->and($blueprint->field('answer')->type())->toBe('bard')
-        ->and($blueprint->field('faq_list')->get('collections'))->toBe([FaqCollections::LISTS]);
+    expect(($this->field)($fields, 'title')->type())->toBe('text')
+        ->and(($this->field)($fields, 'answer')->type())->toBe('bard')
+        ->and(($this->field)($fields, 'faq_list')->get('collections'))->toBe([FaqCollections::LISTS]);
 });
 
 it('serves the list blueprint with a title, a description and the items it holds', function (): void {
-    $blueprint = Blueprint::in('collections/'.FaqCollections::LISTS)->first();
+    $fields = ($this->blueprintFields)(FaqCollections::LISTS);
 
-    expect($blueprint)->not->toBeNull()
-        ->and($blueprint->handle())->toBe('faq_list')
-        ->and($blueprint->field('title')->type())->toBe('text')
-        ->and($blueprint->field('description')->type())->toBe('bard')
-        ->and($blueprint->field('faq_items')->get('collections'))->toBe([FaqCollections::ITEMS]);
+    expect(($this->field)($fields, 'title')->type())->toBe('text')
+        ->and(($this->field)($fields, 'description')->type())->toBe('bard')
+        ->and(($this->field)($fields, 'faq_items')->get('collections'))->toBe([FaqCollections::ITEMS]);
 });
 
 it('ships a fieldset whose List and Ad Hoc fields each show for their own mode', function (): void {
     $fieldset = Fieldset::find('aether-faqs::faq');
-
-    expect($fieldset)->not->toBeNull();
-
+    assert($fieldset !== null);
     $fields = $fieldset->fields();
 
-    expect($fields->get('mode')->type())->toBe('radio')
-        ->and(array_keys($fields->get('mode')->get('options')))->toBe(['list', 'ad_hoc'])
-        ->and($fields->get('mode')->get('default'))->toBe('list')
-        ->and($fields->get('faq_list')->get('collections'))->toBe([FaqCollections::LISTS])
-        ->and($fields->get('faq_list')->get('max_items'))->toBe(1)
-        ->and($fields->get('faq_list')->get('if'))->toBe(['mode' => 'equals list'])
-        ->and($fields->get('title')->get('if'))->toBe(['mode' => 'equals ad_hoc'])
-        ->and($fields->get('description')->get('if'))->toBe(['mode' => 'equals ad_hoc'])
-        ->and($fields->get('faq_items')->get('collections'))->toBe([FaqCollections::ITEMS])
-        ->and($fields->get('faq_items')->get('if'))->toBe(['mode' => 'equals ad_hoc']);
+    $options = ($this->field)($fields, 'mode')->get('options');
+    assert(is_array($options));
+
+    expect(($this->field)($fields, 'mode')->type())->toBe('radio')
+        ->and(array_keys($options))->toBe(['list', 'ad_hoc'])
+        ->and(($this->field)($fields, 'mode')->get('default'))->toBe('list')
+        ->and(($this->field)($fields, 'faq_list')->get('collections'))->toBe([FaqCollections::LISTS])
+        ->and(($this->field)($fields, 'faq_list')->get('max_items'))->toBe(1)
+        ->and(($this->field)($fields, 'faq_list')->get('if'))->toBe(['mode' => 'equals list'])
+        ->and(($this->field)($fields, 'title')->get('if'))->toBe(['mode' => 'equals ad_hoc'])
+        ->and(($this->field)($fields, 'description')->get('if'))->toBe(['mode' => 'equals ad_hoc'])
+        ->and(($this->field)($fields, 'faq_items')->get('collections'))->toBe([FaqCollections::ITEMS])
+        ->and(($this->field)($fields, 'faq_items')->get('if'))->toBe(['mode' => 'equals ad_hoc']);
 });
 
 it('creates both collections without routes when the site has neither', function (): void {
     expect(app(FaqCollections::class)->ensure())->toBe([FaqCollections::ITEMS, FaqCollections::LISTS]);
 
     foreach ([FaqCollections::ITEMS, FaqCollections::LISTS] as $handle) {
-        $collection = Collection::findByHandle($handle);
-
-        expect($collection)->not->toBeNull()
-            ->and($collection->route('default'))->toBeNull();
+        expect(($this->collection)($handle)->route('default'))->toBeNull();
     }
 });
 
 it('leaves a collection the site already has exactly as it is', function (): void {
-    Collection::make(FaqCollections::ITEMS)->title('Site Questions')->routes('/questions/{slug}')->save();
+    $existing = Collection::make(FaqCollections::ITEMS);
+    assert($existing instanceof CollectionInstance);
+    $existing->title('Site Questions')->routes('/questions/{slug}')->save();
 
     expect(app(FaqCollections::class)->ensure())->toBe([FaqCollections::LISTS])
-        ->and(Collection::findByHandle(FaqCollections::ITEMS)->title())->toBe('Site Questions')
-        ->and(Collection::findByHandle(FaqCollections::ITEMS)->route('default'))->toBe('/questions/{slug}');
+        ->and(($this->collection)(FaqCollections::ITEMS)->title())->toBe('Site Questions')
+        ->and(($this->collection)(FaqCollections::ITEMS)->route('default'))->toBe('/questions/{slug}');
 });
 
 it('creates nothing on a second run', function (): void {

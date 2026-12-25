@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Faqs;
 
+use Illuminate\Console\Command;
 use Statamic\Facades\Blueprint;
 use Statamic\Providers\AddonServiceProvider;
 use UAMSWeb\Aether\Faqs\Console\Install;
@@ -42,7 +43,7 @@ class ServiceProvider extends AddonServiceProvider
     /**
      * The artisan commands the add-on registers.
      *
-     * @var list<class-string>
+     * @var list<class-string<Command>>
      */
     protected $commands = [
         Install::class,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Faqs;
 
+use Statamic\Entries\Collection as CollectionInstance;
 use Statamic\Facades\Collection;
 
 /**
@@ -54,9 +55,9 @@ final class FaqCollections
             }
 
             // A collection given no routes has no URL for its entries
-            Collection::make($handle)
-                ->title($title)
-                ->save();
+            /** @var CollectionInstance $collection The new, unsaved collection. */
+            $collection = Collection::make($handle);
+            $collection->title($title)->save();
 
             $created[] = $handle;
         }
