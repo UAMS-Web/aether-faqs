@@ -51,7 +51,11 @@ afterEach(function (): void {
     File::deleteDirectory($this->contentPath);
 });
 
-// Render the tag the way a template calls it: with the stored set as its `value` parameter
+/**
+ * Render the tag the way a template calls it: with the stored set as its `value` parameter.
+ *
+ * @param  array<string, mixed>  $value  The stored fieldset values.
+ */
 function renderAccordion(array $value): string
 {
     $tag = new Faqs;

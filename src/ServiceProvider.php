@@ -9,6 +9,7 @@ use Statamic\Events\EntryBlueprintFound;
 use Statamic\Events\EntrySaved;
 use Statamic\Facades\Blueprint;
 use Statamic\Providers\AddonServiceProvider;
+use Statamic\Tags\Tags;
 use UAMSWeb\Aether\Faqs\Console\Install;
 use UAMSWeb\Aether\Faqs\Listeners\AddFaqTabToBlueprints;
 use UAMSWeb\Aether\Faqs\Listeners\SyncFaqRelations;
@@ -57,7 +58,7 @@ class ServiceProvider extends AddonServiceProvider
     /**
      * The Antlers tags the add-on registers.
      *
-     * @var list<class-string>
+     * @var list<class-string<Tags>>
      */
     protected $tags = [
         Faqs::class,

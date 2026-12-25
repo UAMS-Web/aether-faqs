@@ -7,6 +7,7 @@ namespace UAMSWeb\Aether\Faqs\Tags;
 use Statamic\Fields\Field;
 use Statamic\Fields\Value;
 use Statamic\Tags\Tags;
+use Stringable;
 use UAMSWeb\Aether\Faqs\FaqAnchors;
 use UAMSWeb\Aether\Faqs\FaqResolver;
 
@@ -23,8 +24,11 @@ class Faqs extends Tags
      */
     public function accordion(): string
     {
-        $value = $this->params->get('value');
-        $set = app(FaqResolver::class)->resolve(is_array($value) ? $value : []);
+        $stored = $this->params->get('value');
+
+        /** @var array<string, mixed> $value */
+        $value = is_array($stored) ? $stored : [];
+        $set = app(FaqResolver::class)->resolve($value);
 
         if ($set === null) {
             return '';
@@ -34,7 +38,11 @@ class Faqs extends Tags
         $field = new Field('answer', ['type' => 'bard']);
 
         // Augment the stored Bard values to markup
-        $augment = static fn (mixed $stored): string => (string) (new Value($stored, 'answer', $field->fieldtype()))->value();
+        $augment = static function (mixed $stored) use ($field): string {
+            $markup = new Value($stored, 'answer', $field->fieldtype())->value();
+
+            return is_string($markup) || $markup instanceof Stringable ? (string) $markup : '';
+        };
 
         $questions = [];
         foreach ($set->questions as $question) {
@@ -45,7 +53,10 @@ class Faqs extends Tags
             ];
         }
 
-        return view('aether-faqs::accordion', [
+        /** @var view-string $view */
+        $view = 'aether-faqs::accordion';
+
+        return view($view, [
             'title' => $set->title,
             'description' => $set->description === null || $set->description === '' ? '' : $augment($set->description),
             'questions' => $questions,
