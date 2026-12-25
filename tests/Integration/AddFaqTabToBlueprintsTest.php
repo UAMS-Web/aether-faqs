@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Collection;
 use Statamic\Events\EntryBlueprintFound;
 use Statamic\Facades\Blueprint;
 use Statamic\Fields\Blueprint as BlueprintInstance;
@@ -83,10 +84,16 @@ it('keeps the chosen FAQ set when the entry values are processed', function (): 
     $blueprint = ($this->found)('collections.clinical_locations', 'location');
     $chosen = ['mode' => 'ad_hoc', 'title' => 'Parking', 'description' => null, 'faq_items' => ['item-a'], 'faq_list' => []];
 
-    $processed = $blueprint->fields()->addValues(['faqs' => $chosen])->process()->values()->all();
+    $fields = $blueprint->fields()->addValues(['faqs' => $chosen])->process();
+    /** @var Collection<string, mixed> $values */
+    $values = $fields->values();
+    $faqs = $values->get('faqs');
 
-    expect($processed['faqs'])->toBeArray()
-        ->and($processed['faqs']['mode'])->toBe('ad_hoc')
-        ->and($processed['faqs']['title'])->toBe('Parking')
-        ->and($processed['faqs']['faq_items'])->toBe(['item-a']);
+    if (! is_array($faqs)) {
+        throw new RuntimeException('The FAQ group did not survive processing.');
+    }
+
+    expect($faqs['mode'] ?? null)->toBe('ad_hoc')
+        ->and($faqs['title'] ?? null)->toBe('Parking')
+        ->and($faqs['faq_items'] ?? null)->toBe(['item-a']);
 });
