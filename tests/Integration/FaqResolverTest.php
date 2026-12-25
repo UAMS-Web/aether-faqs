@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\File;
+use Statamic\Contracts\Entries\Entry as EntryContract;
 use Statamic\Entries\Entry as EntryInstance;
 use Statamic\Facades\Entry;
 use Statamic\Stache\Repositories\EntryRepository;
@@ -45,6 +46,7 @@ beforeEach(function (): void {
     };
 
     // The questions' ids of a resolved set, or null when nothing resolved
+    /** @param array<string, mixed> $value */
     $this->questionIds = function (array $value): ?array {
         $set = app(FaqResolver::class)->resolve($value);
 
@@ -107,11 +109,11 @@ it('loads only the selected entries, each by id, and never queries a whole colle
         public array $found = [];
 
         /**
-         * @param  mixed  $id
+         * @param  string  $id
          */
-        public function find($id): mixed
+        public function find($id): ?EntryContract
         {
-            $this->found[] = (string) $id;
+            $this->found[] = $id;
 
             return parent::find($id);
         }
