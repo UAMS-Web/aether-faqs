@@ -129,7 +129,7 @@ it('loads only the selected entries, each by id, and never queries a whole colle
         }
 
         /**
-         * @inheritDoc
+         * {@inheritDoc}
          */
         public function query()
         {
