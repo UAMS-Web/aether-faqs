@@ -1,0 +1,17 @@
+title: 'UAMSWeb Block, FAQ'
+fields:
+  -
+    handle: background_color
+    field: aether-page-builder::uamsweb_common_block.background_color_simple
+    config:
+      display: 'Background Color'
+  -
+    handle: faqs
+    field:
+      type: group
+      display: FAQs
+      fullscreen: false
+      border: false
+      fields:
+        -
+          import: aether-faqs::faq

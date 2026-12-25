@@ -1,0 +1,9 @@
+{{#
+	@name UAMS FAQ
+	@desc The FAQ page builder block. It renders the chosen FAQ set as an accordion.
+	@set page.page_builder.uamsweb_block_faq
+#}}
+
+{{ partial:page_builder/uamsweb_block :block_class="'uamsweb-block-faq'" auto_block_id="true" }}
+	{{ faqs:accordion :value="faqs" }}
+{{ /partial:page_builder/uamsweb_block }}

@@ -74,3 +74,14 @@ When the same question appears more than once on a page, each later copy takes a
 
 The first accordion on a page also emits a `style` element that gives every `summary` a visible focus outline (`summary:focus-visible`). A host with a Content Security Policy that blocks inline styles can restyle the same selector in its own stylesheet. A set with no questions renders nothing.
 
+## The page builder block
+
+The add-on registers one block, `uamsweb_block_faq`, with `uams-web/aether-page-builder`, which it requires. The block is listed as **FAQs** in the Reusable Content group.
+
+| Field | Handle | Notes |
+| --- | --- | --- |
+| Background Color | `background_color` | The page builder's simple background choices |
+| FAQs | `faqs` | A group holding the `aether-faqs::faq` fieldset, so the stored set is `faqs` |
+
+The block's view is `resources/views/page_builder/_uamsweb_block_faq.antlers.html`. It wraps `{{ faqs:accordion :value="faqs" }}` in the page builder's block wrapper, so a set with no questions leaves an empty wrapper and no accordion. A site turns the block off by its handle in the page builder's configuration.
+
