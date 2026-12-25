@@ -1,0 +1,41 @@
+title: 'FAQ List'
+tabs:
+  main:
+    display: Main
+    sections:
+      -
+        fields:
+          -
+            handle: title
+            field:
+              type: text
+              display: Title
+              instructions: 'The list heading and the `name` of the structured data entry.'
+              validate:
+                - required
+              antlers: false
+              listable: true
+          -
+            handle: description
+            field:
+              type: bard
+              display: Description
+              instructions: 'An introduction shown above the questions.'
+              buttons:
+                - bold
+                - italic
+                - unorderedlist
+                - orderedlist
+                - anchor
+              antlers: false
+          -
+            handle: faq_items
+            field:
+              type: entries
+              display: 'FAQ Items'
+              instructions: 'The questions in this list, in display order. Saving keeps the questions'' own list selections in step.'
+              collections:
+                - faq_items
+              create: true
+              mode: default
+              listable: hidden

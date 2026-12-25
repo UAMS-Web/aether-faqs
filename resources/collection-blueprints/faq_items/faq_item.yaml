@@ -1,0 +1,43 @@
+title: 'FAQ Item'
+tabs:
+  main:
+    display: Main
+    sections:
+      -
+        fields:
+          -
+            handle: title
+            field:
+              type: text
+              display: Question
+              instructions: 'The question as readers see it. It is the accordion heading and the `name` of the structured data entry.'
+              validate:
+                - required
+              antlers: false
+              listable: true
+          -
+            handle: answer
+            field:
+              type: bard
+              display: Answer
+              instructions: 'The answer. It is the accordion body and the `text` of the structured data answer.'
+              buttons:
+                - bold
+                - italic
+                - unorderedlist
+                - orderedlist
+                - anchor
+              validate:
+                - required
+              antlers: false
+          -
+            handle: faq_list
+            field:
+              type: entries
+              display: 'FAQ List'
+              instructions: 'The lists that include this question. Saving keeps the lists'' own question selections in step.'
+              collections:
+                - faq_lists
+              create: false
+              mode: default
+              listable: hidden
