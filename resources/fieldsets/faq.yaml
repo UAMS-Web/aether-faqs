@@ -1,0 +1,68 @@
+title: FAQ
+fields:
+  -
+    handle: mode
+    field:
+      type: radio
+      display: Mode
+      instructions: 'List shows a saved FAQ list. Ad Hoc shows a custom set of questions chosen for this page only.'
+      inline: true
+      default: list
+      options:
+        list: List
+        ad_hoc: 'Ad Hoc'
+      validate:
+        - required
+  -
+    handle: faq_list
+    field:
+      type: entries
+      display: 'FAQ List'
+      instructions: 'The saved list to show.'
+      collections:
+        - faq_lists
+      max_items: 1
+      create: false
+      mode: default
+      if:
+        mode: 'equals list'
+      validate:
+        - 'required_if:mode,list'
+  -
+    handle: title
+    field:
+      type: text
+      display: Title
+      instructions: 'The heading of this set of questions.'
+      antlers: false
+      if:
+        mode: 'equals ad_hoc'
+  -
+    handle: description
+    field:
+      type: bard
+      display: Description
+      instructions: 'An introduction shown above the questions.'
+      buttons:
+        - bold
+        - italic
+        - unorderedlist
+        - orderedlist
+        - anchor
+      antlers: false
+      if:
+        mode: 'equals ad_hoc'
+  -
+    handle: faq_items
+    field:
+      type: entries
+      display: 'FAQ Items'
+      instructions: 'The questions to show, in display order.'
+      collections:
+        - faq_items
+      create: true
+      mode: default
+      if:
+        mode: 'equals ad_hoc'
+      validate:
+        - 'required_if:mode,ad_hoc'

@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Faqs;
 
+use Illuminate\Console\Command;
+use Statamic\Facades\Blueprint;
 use Statamic\Providers\AddonServiceProvider;
+use UAMSWeb\Aether\Faqs\Console\Install;
 
 /**
  * Service provider for the add-on.
@@ -38,10 +41,26 @@ class ServiceProvider extends AddonServiceProvider
     ];
 
     /**
+     * The artisan commands the add-on registers.
+     *
+     * @var list<class-string<Command>>
+     */
+    protected $commands = [
+        Install::class,
+    ];
+
+    /**
      * Boot the add-on once Statamic has booted.
      */
     public function bootAddon(): void
     {
-        // Register the add-on's behavior here
+        // Serve the FAQ blueprints as the collections' own, with their handles unchanged. Statamic finds a
+        // collection's files under the dotted name and reads each file under the slashed name it was asked
+        // for (`Blueprint::in('collections/<handle>')`), so both names are registered.
+        foreach ([FaqCollections::ITEMS, FaqCollections::LISTS] as $collection) {
+            $directory = dirname(__DIR__)."/resources/collection-blueprints/{$collection}";
+            Blueprint::addNamespace("collections.{$collection}", $directory);
+            Blueprint::addNamespace("collections/{$collection}", $directory);
+        }
     }
 }
