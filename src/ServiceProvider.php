@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\Faqs;
 
 use Illuminate\Console\Command;
+use Statamic\Events\EntrySaved;
 use Statamic\Facades\Blueprint;
 use Statamic\Providers\AddonServiceProvider;
 use UAMSWeb\Aether\Faqs\Console\Install;
+use UAMSWeb\Aether\Faqs\Listeners\SyncFaqRelations;
 
 /**
  * Service provider for the add-on.
@@ -47,6 +49,15 @@ class ServiceProvider extends AddonServiceProvider
      */
     protected $commands = [
         Install::class,
+    ];
+
+    /**
+     * The events the add-on listens for.
+     *
+     * @var array<class-string, list<class-string>>
+     */
+    protected $listen = [
+        EntrySaved::class => [SyncFaqRelations::class],
     ];
 
     /**
