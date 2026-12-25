@@ -33,7 +33,8 @@ beforeEach(function (): void {
     // Make and save an entry with an id, so a test can name it from the other side
     $this->makeEntry = function (string $collection, string $id, array $data): EntryContract {
         /** @var EntryInstance $entry */
-        $entry = Entry::make()->collection($collection)->id($id)->slug($id)->data($data);
+        $entry = Entry::make();
+        $entry->collection($collection)->id($id)->slug($id)->data($data);
         $entry->save();
 
         $found = Entry::find($id);

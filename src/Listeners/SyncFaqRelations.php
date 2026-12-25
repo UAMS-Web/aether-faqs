@@ -61,15 +61,17 @@ final class SyncFaqRelations
      */
     private function sync(EntryInstance $saved, string $savedField, string $otherCollection, string $otherField): void
     {
-        $savedId = (string) $saved->id();
+        /** @var string $savedId */
+        $savedId = $saved->id();
         $named = $this->ids($saved->get($savedField));
 
         /** @var iterable<EntryInstance> $others */
-        $others = Entry::query()->where('collection', $otherCollection)->get();
+        $others = Entry::whereCollection($otherCollection);
 
         foreach ($others as $other) {
 
-            $otherId = (string) $other->id();
+            /** @var string $otherId */
+            $otherId = $other->id();
             $current = $this->ids($other->get($otherField));
             $namesSaved = in_array($savedId, $current, true);
             $shouldName = in_array($otherId, $named, true);
