@@ -25,6 +25,17 @@ declare(strict_types=1);
 
 return [
 
-    // 'some_key' => 'default',
+    /*
+    | The blueprints that carry an FAQ set.
+    |
+    | Each key is a collection handle and each value lists that collection's blueprint
+    | handles. The add-on adds an `FAQs` tab holding the `aether-faqs::faq` fieldset to
+    | every blueprint named here, and does nothing for a collection the site does not
+    | have. The default names the clinical locations. Add a collection to opt it in, or
+    | set this to an empty array to add the tab nowhere.
+    */
+    'blueprints' => [
+        'clinical_locations' => ['location'],
+    ],
 
 ];

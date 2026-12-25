@@ -7,6 +7,16 @@ Create an FAQ item and an FAQ list that pages can include.
 3. Open **FAQ Lists** and create a list. Add a title and a description, then choose the items it holds, in the order they should appear.
 4. In a blueprint that imports the `aether-faqs::faq` fieldset, choose **List** mode and select the list, or choose **Ad Hoc** mode and pick the items for that page alone.
 
+## Add an FAQ set to a location
+
+Once `aether-clinical` is installed, the add-on adds an **FAQs** tab to the location blueprint on its own.
+
+1. Open a location in the Control Panel and choose the **FAQs** tab.
+2. Choose **List** mode and select a saved FAQ list, or choose **Ad Hoc** mode and pick the items for this location alone.
+3. Save the location. The chosen set is stored on the location under `faqs`.
+
+To add the tab to another collection, list its blueprint under `blueprints` in `config/aether-faqs.php`. The [Reference](Reference.md) lists the setting.
+
 ## Reference
 
 - [Reference](Reference.md): the command, the collections and the fieldset fields this guide used.
