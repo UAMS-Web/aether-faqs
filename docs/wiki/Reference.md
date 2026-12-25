@@ -74,3 +74,18 @@ When the same question appears more than once on a page, each later copy takes a
 
 The first accordion on a page also emits a `style` element that gives every `summary` a visible focus outline (`summary:focus-visible`). A host with a Content Security Policy that blocks inline styles can restyle the same selector in its own stylesheet. A set with no questions renders nothing.
 
+## FAQPage structured data
+
+`{{ faqs:json_ld :value="<stored set>" }}` resolves the set with `FaqResolver` and renders one `script` element of type `application/ld+json`. It renders nothing when the set has no questions. The object is separate from any other JSON-LD on the page.
+
+| Property | Value |
+| --- | --- |
+| `@type` | `FAQPage` |
+| `name` | The set's title, when it has one |
+| `description` | The set's description as plain text, when it has one |
+| `mainEntity` | One `Question` per item, in display order |
+| `Question.name` | The item's question |
+| `Question.acceptedAnswer` | An `Answer` whose `text` is the item's answer |
+
+Answer text keeps only the markup Google's FAQPage guidance permits: `h1` to `h6`, `br`, `ol`, `ul`, `li`, `a`, `p`, `div`, `b`, `strong`, `i` and `em`. No attribute survives except an `http`, `https` or `mailto` `href` on a link. The JSON is encoded so that no value can close the `script` element.
+
