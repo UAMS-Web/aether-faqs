@@ -34,7 +34,10 @@ beforeEach(function (): void {
     $this->makeEntry = function (string $collection, string $id, array $data): EntryInstance {
         /** @var EntryInstance $entry */
         $entry = Entry::make();
-        $entry->collection($collection)->id($id)->slug($id)->data($data);
+        $entry->collection($collection);
+        $entry->id($id);
+        $entry->slug($id);
+        $entry->data($data);
         $entry->save();
 
         $found = Entry::find($id);
