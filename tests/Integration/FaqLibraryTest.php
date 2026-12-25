@@ -119,9 +119,6 @@ it('creates both collections without routes when the site has neither', function
 
 it('leaves a collection the site already has exactly as it is', function (): void {
     $existing = Collection::make(FaqCollections::ITEMS);
-    if (! $existing instanceof CollectionInstance) {
-        throw new RuntimeException('Statamic did not make a collection.');
-    }
     $existing->title('Site Questions');
     $existing->routes('/questions/{slug}');
     $existing->save();
