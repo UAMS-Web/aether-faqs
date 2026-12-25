@@ -57,3 +57,20 @@ Import the fieldset into the blueprint of any collection that should carry an FA
 A `FaqSet` holds `title`, `description` and `questions`. Each `FaqQuestion` holds the item's `id`, its `question` (the item's title) and its stored `answer`. `description` and `answer` are the stored Bard values, left for the view to augment.
 
 The resolver loads only the selected entries, each by id, and runs no query over a whole collection. A missing or unpublished entry is left out, and a set with no questions left resolves to `null`.
+
+## The accordion tag
+
+`{{ faqs:accordion :value="<stored set>" }}` resolves the set with `FaqResolver` and renders the `aether-faqs::accordion` view. The view can be overridden by placing a file at `resources/views/vendor/aether-faqs/accordion.blade.php` in the host.
+
+| Part | Markup |
+| --- | --- |
+| Set title | `h2.aether-faqs__title`, when the set has a title |
+| Set description | `div.aether-faqs__description`, when the set has one |
+| Question | `details.aether-faqs__item`, collapsed, with `id="faq-<id>"` |
+| Question text | `summary.aether-faqs__question` |
+| Answer | `div.aether-faqs__answer`, the augmented Bard value |
+
+When the same question appears more than once on a page, each later copy takes a numeric suffix (`faq-<id>-2`, `faq-<id>-3`), so no two ids match. The numbering starts again for each request.
+
+The first accordion on a page also emits a `style` element that gives every `summary` a visible focus outline (`summary:focus-visible`). A host with a Content Security Policy that blocks inline styles can restyle the same selector in its own stylesheet. A set with no questions renders nothing.
+
