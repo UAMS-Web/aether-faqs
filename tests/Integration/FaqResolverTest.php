@@ -46,8 +46,8 @@ beforeEach(function (): void {
     };
 
     // The questions' ids of a resolved set, or null when nothing resolved
-    /** @param array<string, mixed> $value */
     $this->questionIds = function (array $value): ?array {
+        /** @var array<string, mixed> $value */
         $set = app(FaqResolver::class)->resolve($value);
 
         return $set === null ? null : array_map(static fn (FaqQuestion $question): string => $question->id, $set->questions);
