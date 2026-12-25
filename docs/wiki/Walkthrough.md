@@ -1,17 +1,21 @@
-By the end of this page you will have <what the reader will have>. Replace this sentence with it, then the steps below.
+By the end of this page you will have an FAQ list with two questions, ready for a page to select.
 
-It assumes the add-on is installed (see [Installation (README)](https://github.com/UAMS-Web/aether-faqs#installation)) in <the setup the reader needs>.
+It assumes the add-on is installed (see [Installation (README)](https://github.com/UAMS-Web/aether-faqs#installation)) in a Statamic site you can sign in to as an editor.
 
-## 1. <An action>
+## 1. Create the collections
 
-<What to do, and what the reader sees afterward.>
+Run `php artisan aether-faqs:install`. It reports the collections it created, `faq_items` and `faq_lists`. Running it again reports that nothing was changed.
 
-## 2. <The next action>
+## 2. Add two questions
 
-<What to do, and what the reader sees afterward.>
+In the Control Panel, open **FAQ Items** and create two items. Give each a question as its title and a reply as its answer.
 
-**Note:** mark a caution as a bold *Note* or *Warning* paragraph.
+## 3. Group them in a list
+
+Open **FAQ Lists** and create a list titled for the topic. Choose the two items. The list now holds both questions in the order chosen.
+
+**Note:** a page that should carry an FAQ set needs the `aether-faqs::faq` fieldset in its blueprint. The [Reference](Reference.md) lists its fields.
 
 ## Go further
 
-- [Task guide](Task-guide.md): <what it adds>.
+- [Task guide](Task-guide.md): create items and lists, and choose between List and Ad Hoc mode.

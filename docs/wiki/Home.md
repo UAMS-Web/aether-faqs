@@ -1,8 +1,6 @@
-Replace this paragraph with what the add-on does and who it is for.
+A global FAQ library for Statamic. Editors write each question once, group questions into lists, and pages include a whole list or pick items by hand. It is for the editors who maintain FAQs and the developers who add the FAQ fieldset to a blueprint.
 
-This wiki holds the documentation: a walkthrough, task guides by role, the reference, and troubleshooting. The [README](https://github.com/UAMS-Web/aether-faqs#readme) keeps an overview, the requirements and installation.
-
-The pages in this folder are skeletons, one per page shape the `github-wiki` skill describes. Copy each, fill it in, rename it for its subject, and keep Home, the sidebar and the footer listing the same pages under the same labels.
+This wiki holds the documentation: a walkthrough, a task guide, the reference, and troubleshooting. The [README](https://github.com/UAMS-Web/aether-faqs#readme) keeps an overview, the requirements and installation.
 
 ## Getting started
 
