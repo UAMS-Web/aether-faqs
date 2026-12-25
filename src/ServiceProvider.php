@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\Faqs;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\View;
 use Statamic\Events\EntryBlueprintFound;
 use Statamic\Events\EntrySaved;
 use Statamic\Facades\Blueprint;
@@ -14,6 +15,7 @@ use UAMSWeb\Aether\Faqs\Console\Install;
 use UAMSWeb\Aether\Faqs\Listeners\AddFaqTabToBlueprints;
 use UAMSWeb\Aether\Faqs\Listeners\SyncFaqRelations;
 use UAMSWeb\Aether\Faqs\Tags\Faqs;
+use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 
 /**
  * Service provider for the add-on.
@@ -25,6 +27,11 @@ use UAMSWeb\Aether\Faqs\Tags\Faqs;
  */
 class ServiceProvider extends AddonServiceProvider
 {
+    /**
+     * The handle of the page builder block, which is also its fieldset and view name.
+     */
+    public const string BLOCK = 'uamsweb_block_faq';
+
     /**
      * The Vite build of the Control Panel assets. `input` and `publicDirectory`
      * must match `vite.config.js`; the built files are committed under
@@ -79,6 +86,14 @@ class ServiceProvider extends AddonServiceProvider
      */
     public function bootAddon(): void
     {
+        // Offer the FAQ block in the page builder, and serve its view after the host's own views
+        app(BlockRegistry::class)->registerBlock(self::BLOCK, 'aether-faqs::'.self::BLOCK, [
+            'display' => 'FAQs',
+            'instructions' => 'A FAQ list or a set of questions chosen for this page, shown as an accordion.',
+            'group' => 'reusable_content',
+        ]);
+        View::addLocation(__DIR__.'/../resources/views');
+
         // One anchor registry per request, so repeated questions on a page get distinct ids
         $this->app->scoped(FaqAnchors::class);
 

@@ -7,6 +7,7 @@ namespace UAMSWeb\Aether\Faqs\Tests;
 use Illuminate\Foundation\Application;
 use Statamic\Testing\AddonTestCase;
 use UAMSWeb\Aether\Faqs\ServiceProvider;
+use UAMSWeb\Aether\PageBuilder\ServiceProvider as PageBuilderServiceProvider;
 
 /**
  * Base class for the Integration suite: boots a minimal Statamic through
@@ -44,7 +45,8 @@ abstract class TestCase extends AddonTestCase
             $_SERVER['STATAMIC_ADDONS_CACHE'] = $manifest;
         }
 
-        return parent::getPackageProviders($app);
+        // The page builder's provider binds the registry the FAQ block registers with
+        return [...parent::getPackageProviders($app), PageBuilderServiceProvider::class];
     }
 
     /**

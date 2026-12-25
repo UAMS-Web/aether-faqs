@@ -27,6 +27,16 @@ In the template, pass the stored set to the `faqs:accordion` tag. For the locati
 
 The tag renders the set's title and description, then each question as a collapsed `details` element. A question can be linked to by its id, `faq-<id>`, and a link to that id opens it. The tag renders nothing when the set has no questions. The [Reference](Reference.md) lists the markup and the focus style.
 
+## Add an FAQ block to a page
+
+The add-on offers an **FAQs** block in the page builder, under Reusable Content.
+
+1. Edit a page that uses the page builder and add the **FAQs** block.
+2. Choose a background color, then **List** mode and a saved FAQ list, or **Ad Hoc** mode and the items for this page alone.
+3. Save the page. The block shows the set as the accordion.
+
+A host that keeps its own `page_builder/_uamsweb_block_faq` view keeps it, because the add-on's view is looked up last. To describe the same set to search engines, place `{{ faqs:json_ld :value="faqs" }}` in the page's template.
+
 ## Describe an FAQ set to search engines
 
 Place the structured data tag in the page's head or body, next to the accordion:

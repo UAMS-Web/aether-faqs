@@ -89,3 +89,14 @@ The first accordion on a page also emits a `style` element that gives every `sum
 
 Answer text keeps only the markup Google's FAQPage guidance permits: `h1` to `h6`, `br`, `ol`, `ul`, `li`, `a`, `p`, `div`, `b`, `strong`, `i` and `em`. No attribute survives except an `http`, `https` or `mailto` `href` on a link. The JSON is encoded so that no value can close the `script` element.
 
+## The page builder block
+
+The add-on registers one block, `uamsweb_block_faq`, with `uams-web/aether-page-builder`, which it requires. The block is listed as **FAQs** in the Reusable Content group.
+
+| Field | Handle | Notes |
+| --- | --- | --- |
+| Background Color | `background_color` | The page builder's simple background choices |
+| FAQs | `faqs` | A group holding the `aether-faqs::faq` fieldset, so the stored set is `faqs` |
+
+The block's view is `resources/views/page_builder/_uamsweb_block_faq.antlers.html`. It wraps `{{ faqs:accordion :value="faqs" }}` in the page builder's block wrapper, so a set with no questions leaves an empty wrapper and no accordion. A site turns the block off by its handle in the page builder's configuration.
+
