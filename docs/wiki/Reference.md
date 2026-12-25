@@ -17,6 +17,22 @@ The collections are created without routes, because an FAQ item or list is shown
 
 The add-on serves both blueprints, so a host adds nothing by hand.
 
+## Configuration
+
+| Key | Values | Default | Effect |
+| --- | --- | --- | --- |
+| `blueprints` | A map of collection handle to a list of blueprint handles | `clinical_locations` with `location` | The add-on adds an `FAQs` tab holding the fieldset, in a `faqs` group, to each blueprint named here. A collection the site lacks is ignored, and an empty array adds the tab nowhere. |
+
+```php
+// config/aether-faqs.php
+return [
+    'blueprints' => [
+        'clinical_locations' => ['location'],
+        'pages' => ['page'],
+    ],
+];
+```
+
 ## The `aether-faqs::faq` fieldset
 
 Import the fieldset into the blueprint of any collection that should carry an FAQ set.

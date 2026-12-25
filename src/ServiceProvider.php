@@ -5,11 +5,19 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\Faqs;
 
 use Illuminate\Console\Command;
+<<<<<<< HEAD
 use Statamic\Events\EntrySaved;
 use Statamic\Facades\Blueprint;
 use Statamic\Providers\AddonServiceProvider;
 use UAMSWeb\Aether\Faqs\Console\Install;
 use UAMSWeb\Aether\Faqs\Listeners\SyncFaqRelations;
+=======
+use Statamic\Events\EntryBlueprintFound;
+use Statamic\Facades\Blueprint;
+use Statamic\Providers\AddonServiceProvider;
+use UAMSWeb\Aether\Faqs\Console\Install;
+use UAMSWeb\Aether\Faqs\Listeners\AddFaqTabToBlueprints;
+>>>>>>> origin/main
 
 /**
  * Service provider for the add-on.
@@ -52,12 +60,20 @@ class ServiceProvider extends AddonServiceProvider
     ];
 
     /**
+<<<<<<< HEAD
      * The events the add-on listens for.
+=======
+     * The listeners the add-on registers, by event.
+>>>>>>> origin/main
      *
      * @var array<class-string, list<class-string>>
      */
     protected $listen = [
+<<<<<<< HEAD
         EntrySaved::class => [SyncFaqRelations::class],
+=======
+        EntryBlueprintFound::class => [AddFaqTabToBlueprints::class],
+>>>>>>> origin/main
     ];
 
     /**
