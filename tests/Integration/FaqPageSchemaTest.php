@@ -73,14 +73,16 @@ function renderJsonLd(array $value): string
 
 // Decode the one JSON-LD object of a rendered `script` element
 /**
- * @return array<string, mixed>
+ * @return array{'@context': string, '@type': string, name: string, description: string, mainEntity: list<array{'@type': string, name: string, acceptedAnswer: array{'@type': string, text: string}}>}
  */
 function decodeJsonLd(string $html): array
 {
     preg_match('#^<script type="application/ld\+json">(.*)</script>$#s', $html, $match);
 
-    /** @var array<string, mixed> */
-    return json_decode($match[1] ?? 'null', true, flags: JSON_THROW_ON_ERROR);
+    /** @var array{'@context': string, '@type': string, name: string, description: string, mainEntity: list<array{'@type': string, name: string, acceptedAnswer: array{'@type': string, text: string}}>} $decoded */
+    $decoded = json_decode($match[1] ?? 'null', true, flags: JSON_THROW_ON_ERROR);
+
+    return $decoded;
 }
 
 it('describes a List-mode set as a FAQPage whose questions and answers match', function (): void {
