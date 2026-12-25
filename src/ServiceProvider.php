@@ -92,7 +92,7 @@ class ServiceProvider extends AddonServiceProvider
             'instructions' => 'A FAQ list or a set of questions chosen for this page, shown as an accordion.',
             'group' => 'reusable_content',
         ]);
-        View::addLocation(dirname(__DIR__).'/resources/views');
+        View::addLocation(__DIR__.'/../resources/views');
 
         // One anchor registry per request, so repeated questions on a page get distinct ids
         $this->app->scoped(FaqAnchors::class);
