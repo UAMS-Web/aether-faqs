@@ -27,6 +27,16 @@ In the template, pass the stored set to the `faqs:accordion` tag. For the locati
 
 The tag renders the set's title and description, then each question as a collapsed `details` element. A question can be linked to by its id, `faq-<id>`, and a link to that id opens it. The tag renders nothing when the set has no questions. The [Reference](Reference.md) lists the markup and the focus style.
 
+## Describe an FAQ set to search engines
+
+Place the structured data tag in the page's head or body, next to the accordion:
+
+```antlers
+{{ faqs:json_ld :value="faqs" }}
+```
+
+It emits a `FAQPage` object built from the same set, and nothing when the set is empty. The [Reference](Reference.md) lists what it contains.
+
 ## Reference
 
 - [Reference](Reference.md): the command, the collections and the fieldset fields this guide used.
