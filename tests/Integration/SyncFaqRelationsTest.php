@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-use Statamic\Contracts\Entries\Entry as EntryContract;
-use Statamic\Entries\Entry as EntryInstance;
 use Illuminate\Support\Facades\File;
+use Statamic\Entries\Entry as EntryInstance;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
 use Statamic\Stache\Stores\CollectionsStore;
