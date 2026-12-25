@@ -72,6 +72,9 @@ jobs:
     if: vars.RUN_REMOTE_CI != 'false'
     with:
       linux-only: true
+      # Raises statamic/cms to the newest version the constraint allows and runs analysis and tests, so
+      # a release that breaks the add-on shows here while the locked version stays green.
+      compatibility-highest: true
       mutate: false
       # `mutate: false` would skip this job too; it audits the `@pest-mutate-ignore` annotations
       # without a mutation pass.
