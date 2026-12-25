@@ -54,9 +54,13 @@ class ServiceProvider extends AddonServiceProvider
      */
     public function bootAddon(): void
     {
-        // Serve the FAQ blueprints as the collections' own, with their handles unchanged
+        // Serve the FAQ blueprints as the collections' own, with their handles unchanged. Statamic finds a
+        // collection's files under the dotted name and reads each file under the slashed name it was asked
+        // for (`Blueprint::in('collections/<handle>')`), so both names are registered.
         foreach ([FaqCollections::ITEMS, FaqCollections::LISTS] as $collection) {
-            Blueprint::addNamespace("collections.{$collection}", dirname(__DIR__)."/resources/collection-blueprints/{$collection}");
+            $directory = dirname(__DIR__)."/resources/collection-blueprints/{$collection}";
+            Blueprint::addNamespace("collections.{$collection}", $directory);
+            Blueprint::addNamespace("collections/{$collection}", $directory);
         }
     }
 }
