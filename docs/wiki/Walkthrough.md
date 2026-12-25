@@ -18,4 +18,4 @@ Open **FAQ Lists** and create a list titled for the topic. Choose the two items.
 
 ## Go further
 
-- [Task guide](Task-guide.md): create items and lists, and choose between List and Ad Hoc mode.
+- [Task guide](Task-guide.md): create items and lists, choose between List and Ad Hoc mode, and show a set on a page as an accordion, a page builder block and `FAQPage` structured data.

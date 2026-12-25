@@ -6,6 +6,7 @@ A Statamic add-on that holds a global FAQ library: questions and answers that ed
 
 - PHP 8.4 or later
 - Statamic 6.43.2 or later
+- `uams-web/aether-page-builder`, which Composer installs with the add-on and which offers the FAQs block
 
 ## Installation
 
