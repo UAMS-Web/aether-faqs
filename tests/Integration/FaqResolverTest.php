@@ -102,11 +102,16 @@ it('loads only the selected entries, each by id, and never queries a whole colle
     ($this->makeEntry)(FaqCollections::ITEMS, 'item-c', ['title' => 'Not selected']);
     ($this->makeEntry)(FaqCollections::LISTS, 'list-a', ['title' => 'Shipping', 'faq_items' => ['item-a', 'item-b']]);
 
-    // Count the lookups, and fail any query over a whole collection
+    // Count the lookups by id, and the queries that run outside one
     $counter = new class(app('stache')) extends EntryRepository
     {
         /** @var list<string> */
         public array $found = [];
+
+        /** The queries that ran outside a lookup by id. */
+        public int $outsideQueries = 0;
+
+        private bool $inFind = false;
 
         /**
          * @param  string  $id
@@ -114,18 +119,25 @@ it('loads only the selected entries, each by id, and never queries a whole colle
         public function find($id): ?EntryContract
         {
             $this->found[] = $id;
+            $this->inFind = true;
 
-            return parent::find($id);
+            try {
+                return parent::find($id);
+            } finally {
+                $this->inFind = false;
+            }
         }
 
-        public function query(): never
+        /**
+         * @inheritDoc
+         */
+        public function query()
         {
-            throw new RuntimeException('A query over a whole collection ran.');
-        }
+            if (! $this->inFind) {
+                $this->outsideQueries++;
+            }
 
-        public function all(): never
-        {
-            throw new RuntimeException('Every entry was loaded.');
+            return parent::query();
         }
     };
     Entry::swap($counter);
@@ -133,7 +145,8 @@ it('loads only the selected entries, each by id, and never queries a whole colle
     $set = app(FaqResolver::class)->resolve(['mode' => 'list', 'faq_list' => ['list-a']]);
 
     expect($set?->questions)->toHaveCount(2)
-        ->and($counter->found)->toBe(['list-a', 'item-a', 'item-b']);
+        ->and($counter->found)->toBe(['list-a', 'item-a', 'item-b'])
+        ->and($counter->outsideQueries)->toBe(0);
 });
 
 it('leaves out a missing or unpublished entry', function (): void {
