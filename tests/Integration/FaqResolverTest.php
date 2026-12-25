@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\File;
 use Statamic\Contracts\Entries\Entry as EntryContract;
+use Statamic\Contracts\Entries\QueryBuilder;
 use Statamic\Entries\Entry as EntryInstance;
 use Statamic\Facades\Entry;
 use Statamic\Stache\Repositories\EntryRepository;
@@ -128,16 +129,16 @@ it('loads only the selected entries, each by id, and never queries a whole colle
             }
         }
 
-        /**
-         * {@inheritDoc}
-         */
-        public function query()
+        public function query(): QueryBuilder
         {
             if (! $this->inFind) {
                 $this->outsideQueries++;
             }
 
-            return parent::query();
+            /** @var QueryBuilder $builder */
+            $builder = parent::query();
+
+            return $builder;
         }
     };
     Entry::swap($counter);
