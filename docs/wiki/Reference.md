@@ -44,3 +44,16 @@ Import the fieldset into the blueprint of any collection that should carry an FA
 | `title` | `mode` is `ad_hoc` | The heading of the set. |
 | `description` | `mode` is `ad_hoc` | The text shown under the heading. |
 | `faq_items` | `mode` is `ad_hoc` | The chosen FAQ items, in the chosen order. |
+
+## Resolving a selected set
+
+`UAMSWeb\Aether\Faqs\FaqResolver::resolve(array $value)` takes the values the fieldset stored and returns a `FaqSet`, or `null` when nothing is left to show.
+
+| Mode | Title and description | Questions |
+| --- | --- | --- |
+| `list` | From the selected FAQ list | The list's items, in the list's order |
+| `ad_hoc` | From the fieldset's own `title` and `description` | The fieldset's `faq_items`, in the chosen order |
+
+A `FaqSet` holds `title`, `description` and `questions`. Each `FaqQuestion` holds the item's `id`, its `question` (the item's title) and its stored `answer`. `description` and `answer` are the stored Bard values, left for the view to augment.
+
+The resolver loads only the selected entries, each by id, and runs no query over a whole collection. A missing or unpublished entry is left out, and a set with no questions left resolves to `null`.
