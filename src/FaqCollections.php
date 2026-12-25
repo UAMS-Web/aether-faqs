@@ -57,7 +57,8 @@ final class FaqCollections
             // A collection given no routes has no URL for its entries
             /** @var CollectionInstance $collection The new, unsaved collection. */
             $collection = Collection::make($handle);
-            $collection->title($title)->save();
+            $collection->title($title);
+            $collection->save();
 
             $created[] = $handle;
         }

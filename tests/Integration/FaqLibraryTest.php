@@ -2,12 +2,16 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Artisan;
 use Statamic\Entries\Collection as CollectionInstance;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Fieldset;
+use Statamic\Fields\Blueprint as BlueprintInstance;
 use Statamic\Fields\Field;
 use Statamic\Fields\Fields;
+use Statamic\Fields\Fieldset as FieldsetInstance;
+use Statamic\Stache\Stores\CollectionsStore;
 use UAMSWeb\Aether\Faqs\FaqCollections;
 
 /**
@@ -20,12 +24,18 @@ beforeEach(function (): void {
     $this->contentPath = sys_get_temp_dir().DIRECTORY_SEPARATOR.'aether-faqs-'.uniqid('', true);
     mkdir($this->contentPath, 0777, true);
     config(['statamic.stache.stores.collections.directory' => $this->contentPath]);
-    app('stache')->store('collections')->directory($this->contentPath);
+    $store = app('stache')->store('collections');
+    if (! $store instanceof CollectionsStore) {
+        throw new RuntimeException('The Stache has no collections store.');
+    }
+    $store->directory($this->contentPath);
 
     // The fields of the first blueprint a collection serves
     $this->blueprintFields = function (string $collection): Fields {
         $blueprint = Blueprint::in('collections/'.$collection)->first();
-        assert($blueprint !== null);
+        if (! $blueprint instanceof BlueprintInstance) {
+            throw new RuntimeException("No blueprint is served for the {$collection} collection.");
+        }
 
         return $blueprint->fields();
     };
@@ -33,7 +43,9 @@ beforeEach(function (): void {
     // One field by handle
     $this->field = function (Fields $fields, string $handle): Field {
         $field = $fields->get($handle);
-        assert($field instanceof Field);
+        if (! $field instanceof Field) {
+            throw new RuntimeException("The blueprint has no {$handle} field.");
+        }
 
         return $field;
     };
@@ -41,7 +53,9 @@ beforeEach(function (): void {
     // A collection by handle
     $this->collection = function (string $handle): CollectionInstance {
         $collection = Collection::findByHandle($handle);
-        assert($collection instanceof CollectionInstance);
+        if (! $collection instanceof CollectionInstance) {
+            throw new RuntimeException("The site has no {$handle} collection.");
+        }
 
         return $collection;
     };
@@ -73,11 +87,15 @@ it('serves the list blueprint with a title, a description and the items it holds
 
 it('ships a fieldset whose List and Ad Hoc fields each show for their own mode', function (): void {
     $fieldset = Fieldset::find('aether-faqs::faq');
-    assert($fieldset !== null);
+    if (! $fieldset instanceof FieldsetInstance) {
+        throw new RuntimeException('The add-on serves no FAQ fieldset.');
+    }
     $fields = $fieldset->fields();
 
     $options = ($this->field)($fields, 'mode')->get('options');
-    assert(is_array($options));
+    if (! is_array($options)) {
+        throw new RuntimeException('The mode field has no options.');
+    }
 
     expect(($this->field)($fields, 'mode')->type())->toBe('radio')
         ->and(array_keys($options))->toBe(['list', 'ad_hoc'])
@@ -101,8 +119,12 @@ it('creates both collections without routes when the site has neither', function
 
 it('leaves a collection the site already has exactly as it is', function (): void {
     $existing = Collection::make(FaqCollections::ITEMS);
-    assert($existing instanceof CollectionInstance);
-    $existing->title('Site Questions')->routes('/questions/{slug}')->save();
+    if (! $existing instanceof CollectionInstance) {
+        throw new RuntimeException('Statamic did not make a collection.');
+    }
+    $existing->title('Site Questions');
+    $existing->routes('/questions/{slug}');
+    $existing->save();
 
     expect(app(FaqCollections::class)->ensure())->toBe([FaqCollections::LISTS])
         ->and(($this->collection)(FaqCollections::ITEMS)->title())->toBe('Site Questions')
@@ -116,11 +138,8 @@ it('creates nothing on a second run', function (): void {
 });
 
 it('reports what the install command created, then that nothing was left to create', function (): void {
-    $this->artisan('aether-faqs:install')
-        ->expectsOutputToContain('Created the collections: faq_items, faq_lists.')
-        ->assertSuccessful();
-
-    $this->artisan('aether-faqs:install')
-        ->expectsOutputToContain('The FAQ collections already exist. Nothing was changed.')
-        ->assertSuccessful();
+    expect(Artisan::call('aether-faqs:install'))->toBe(0)
+        ->and(Artisan::output())->toContain('Created the collections: faq_items, faq_lists.')
+        ->and(Artisan::call('aether-faqs:install'))->toBe(0)
+        ->and(Artisan::output())->toContain('The FAQ collections already exist. Nothing was changed.');
 });

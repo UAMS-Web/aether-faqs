@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Faqs\Console;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use UAMSWeb\Aether\Faqs\FaqCollections;
 
@@ -12,22 +14,10 @@ use UAMSWeb\Aether\Faqs\FaqCollections;
  *
  * Safe to run again: a collection that exists is left alone.
  */
+#[Description('Create the FAQ Items and FAQ Lists collections when the site does not have them')]
+#[Signature('aether-faqs:install')]
 final class Install extends Command
 {
-    /**
-     * The command's name and options.
-     *
-     * @var string
-     */
-    protected $signature = 'aether-faqs:install';
-
-    /**
-     * What the command does, as `php artisan list` shows it.
-     *
-     * @var string
-     */
-    protected $description = 'Create the FAQ Items and FAQ Lists collections when the site does not have them';
-
     /**
      * Create the missing collections and say which ones they were.
      *
