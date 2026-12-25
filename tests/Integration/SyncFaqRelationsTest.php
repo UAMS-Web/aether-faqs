@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Statamic\Contracts\Entries\Entry as EntryContract;
 use Statamic\Entries\Entry as EntryInstance;
+use Illuminate\Support\Facades\File;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
 use Statamic\Stache\Stores\CollectionsStore;
@@ -31,14 +32,14 @@ beforeEach(function (): void {
     app(FaqCollections::class)->ensure();
 
     // Make and save an entry with an id, so a test can name it from the other side
-    $this->makeEntry = function (string $collection, string $id, array $data): EntryContract {
+    $this->makeEntry = function (string $collection, string $id, array $data): EntryInstance {
         /** @var EntryInstance $entry */
         $entry = Entry::make();
         $entry->collection($collection)->id($id)->slug($id)->data($data);
         $entry->save();
 
         $found = Entry::find($id);
-        if (! $found instanceof EntryContract) {
+        if (! $found instanceof EntryInstance) {
             throw new RuntimeException("The entry {$id} was not saved.");
         }
 
@@ -48,7 +49,7 @@ beforeEach(function (): void {
     // Read an entry's stored field as a list of ids
     $this->idsOf = function (string $id, string $field): array {
         $found = Entry::find($id);
-        if (! $found instanceof EntryContract) {
+        if (! $found instanceof EntryInstance) {
             throw new RuntimeException("The entry {$id} does not exist.");
         }
         $value = $found->get($field);
@@ -59,14 +60,7 @@ beforeEach(function (): void {
 
 afterEach(function (): void {
     // Remove the test's content files
-    $iterator = new RecursiveIteratorIterator(
-        new RecursiveDirectoryIterator($this->contentPath, FilesystemIterator::SKIP_DOTS),
-        RecursiveIteratorIterator::CHILD_FIRST,
-    );
-    foreach ($iterator as $file) {
-        $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
-    }
-    rmdir($this->contentPath);
+    File::deleteDirectory($this->contentPath);
 });
 
 it('adds an item to a list when the item names the list', function (): void {
