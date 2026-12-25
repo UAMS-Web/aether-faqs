@@ -55,3 +55,14 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Keeping `^6.35`: it promises releases that no job or site runs.
 
 **Companion.** `UAMS-Web/aether-faqs#19`.
+
+## 2026-12-25: FAQPage structured data is its own object, built by this add-on (#54)
+
+**Decision.** The add-on emits a separate `FAQPage` JSON-LD object through its own `faqs:json_ld` tag, built by `FaqPageSchema` from the resolved set. It does not merge into the page's existing JSON-LD.
+
+**Why.** The page's other objects belong to the host and to `aether-schema`, whose output is driven by templates and field mappings in another repository. A separate object needs no change there and no new Composer requirement, and a page can carry several JSON-LD blocks. The add-on keeps ownership of its own code.
+
+**Rejected.** Merging into the `aether-schema` output: it needs a contribution point in that add-on and a dependency on it here, and a host without it would lose the FAQ data. Adding the object to the page's `mainEntity`: the FAQ set is not the page's main entity on a location or service page.
+
+**Companion.** `UAMS-Web/aether-faqs#54`.
+
