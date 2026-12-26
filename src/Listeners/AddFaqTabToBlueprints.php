@@ -10,7 +10,7 @@ use Statamic\Fields\Blueprint;
 /**
  * Add an FAQs tab to the entry blueprints the host has named in `aether-faqs.blueprints`.
  *
- * The tab holds the `aether-faqs::faq` fieldset inside a `faqs` group, so the chosen set is
+ * The tab holds the `aether-faqs::faq` fieldset inside a `faq` group, so the chosen set is
  * stored under one key of the entry, with the fieldset's own handles unchanged, and cannot
  * collide with a field the blueprint already has, such as `title`. A blueprint of any other
  * collection, or of a collection the site does not have, is left alone, and a blueprint that
@@ -26,7 +26,7 @@ final class AddFaqTabToBlueprints
     /**
      * The handle of the group field that holds the fieldset's values on the entry.
      */
-    public const string FIELD = 'faqs';
+    public const string FIELD = 'faq';
 
     /**
      * Add the tab to the blueprint when the configuration names it.

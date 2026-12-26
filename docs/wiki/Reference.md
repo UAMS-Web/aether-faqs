@@ -21,7 +21,7 @@ The add-on serves both blueprints, so a host adds nothing by hand.
 
 | Key | Values | Default | Effect |
 | --- | --- | --- | --- |
-| `blueprints` | A map of collection handle to a list of blueprint handles | `clinical_locations` with `location` | The add-on adds an `FAQs` tab holding the fieldset, in a `faqs` group, to each blueprint named here. A collection the site lacks is ignored, and an empty array adds the tab nowhere. |
+| `blueprints` | A map of collection handle to a list of blueprint handles | `clinical_locations` with `location` | The add-on adds an `FAQs` tab holding the fieldset, in a `faq` group, to each blueprint named here. A collection the site lacks is ignored, and an empty array adds the tab nowhere. |
 
 ```php
 // config/aether-faqs.php
@@ -98,5 +98,5 @@ The add-on registers one block, `uamsweb_block_faq`, with `uams-web/aether-page-
 | Background Color | `background_color` | The page builder's simple background choices |
 | FAQs | `faqs` | A group holding the `aether-faqs::faq` fieldset, so the stored set is `faqs` |
 
-The block's view is `resources/views/page_builder/_uamsweb_block_faq.antlers.html`. It wraps `{{ faqs:accordion :value="faqs" }}` in the page builder's block wrapper, so a set with no questions leaves an empty wrapper and no accordion. A site turns the block off by its handle in the page builder's configuration.
+The block's view is `resources/views/page_builder/_uamsweb_block_faq.antlers.html`. It wraps `{{ faqs:accordion :value="faq" }}` in the page builder's block wrapper, so a set with no questions leaves an empty wrapper and no accordion. A site turns the block off by its handle in the page builder's configuration.
 

@@ -5,6 +5,8 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\File;
 use Statamic\Entries\Entry as EntryInstance;
 use Statamic\Facades\Entry;
+use Statamic\Fields\Value;
+use Statamic\Fields\Values;
 use Statamic\Stache\Stores\CollectionsStore;
 use Statamic\Stache\Stores\EntriesStore;
 use Statamic\Tags\Context;
@@ -54,9 +56,9 @@ afterEach(function (): void {
 /**
  * Render the tag the way a template calls it: with the stored set as its `value` parameter.
  *
- * @param  array<string, mixed>  $value  The stored fieldset values.
+ * @param  array<string, mixed>|Values  $value  The stored fieldset values, or the object a blueprint field hands a template.
  */
-function renderAccordion(array $value): string
+function renderAccordion(array|Values $value): string
 {
     $tag = new Faqs;
     $tag->setProperties([
@@ -133,4 +135,14 @@ it('renders nothing for a set with no questions', function (): void {
 
 it('registers the tag under the faqs handle', function (): void {
     expect(app('statamic.tags')['faqs'])->toBe(Faqs::class);
+});
+
+it('renders a set held in the Values object a blueprint field hands a template', function (): void {
+    ($this->makeEntry)(FaqCollections::ITEMS, 'item-a', ['title' => 'First?', 'answer' => 'One.']);
+    ($this->makeEntry)(FaqCollections::LISTS, 'list-a', ['title' => 'Shipping', 'faq_items' => ['item-a']]);
+
+    $html = renderAccordion(new Values(['mode' => new Value('list'), 'faq_list' => new Value('list-a')]));
+
+    expect($html)->toContain('<summary class="aether-faqs__question">First?</summary>')
+        ->and($html)->toContain('Shipping');
 });
