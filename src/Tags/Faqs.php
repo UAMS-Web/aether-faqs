@@ -80,11 +80,9 @@ class Faqs extends Tags
     {
         $stored = $this->params->get('value');
 
-        if ($stored instanceof Values) {
-            return $stored->toRawArray();
-        }
+        /** @var array<string, mixed> $value */
+        $value = $stored instanceof Values ? $stored->toRawArray() : (is_array($stored) ? $stored : []);
 
-        /** @var array<string, mixed> */
-        return is_array($stored) ? $stored : [];
+        return $value;
     }
 }
