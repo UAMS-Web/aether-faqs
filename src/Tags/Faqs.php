@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Faqs\Tags;
 
+use Statamic\Fields\Values;
 use Statamic\Tags\Tags;
 use UAMSWeb\Aether\Faqs\FaqAnchors;
 use UAMSWeb\Aether\Faqs\FaqMarkup;
@@ -24,11 +25,7 @@ class Faqs extends Tags
      */
     public function accordion(): string
     {
-        $stored = $this->params->get('value');
-
-        /** @var array<string, mixed> $value */
-        $value = is_array($stored) ? $stored : [];
-        $set = app(FaqResolver::class)->resolve($value);
+        $set = app(FaqResolver::class)->resolve($this->stored());
 
         if ($set === null) {
             return '';
@@ -62,16 +59,32 @@ class Faqs extends Tags
      */
     public function jsonLd(): string
     {
-        $stored = $this->params->get('value');
-
-        /** @var array<string, mixed> $value */
-        $value = is_array($stored) ? $stored : [];
-        $set = app(FaqResolver::class)->resolve($value);
+        $set = app(FaqResolver::class)->resolve($this->stored());
 
         if ($set === null) {
             return '';
         }
 
         return '<script type="application/ld+json">'.app(FaqPageSchema::class)->json($set).'</script>';
+    }
+
+    /**
+     * The stored set from the `value` parameter, as the raw values the resolver reads.
+     *
+     * A set held under a blueprint field reaches a template as a `Values` object, one that holds `Value`
+     * objects, rather than an array; a set that was never augmented is already an array.
+     *
+     * @return array<string, mixed>
+     */
+    private function stored(): array
+    {
+        $stored = $this->params->get('value');
+
+        if ($stored instanceof Values) {
+            return $stored->toRawArray();
+        }
+
+        /** @var array<string, mixed> */
+        return is_array($stored) ? $stored : [];
     }
 }
