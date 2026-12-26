@@ -6,7 +6,7 @@ fields:
     config:
       display: 'Background Color'
   -
-    handle: faqs
+    handle: faq
     field:
       type: group
       display: FAQs

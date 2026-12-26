@@ -86,12 +86,12 @@ it('keeps the chosen FAQ set when the entry values are processed', function (): 
     $chosen = ['mode' => 'ad_hoc', 'title' => 'Parking', 'description' => null, 'faq_items' => ['item-a'], 'faq_list' => []];
 
     /** @var Fields $withValues */
-    $withValues = $blueprint->fields()->addValues(['faqs' => $chosen]);
+    $withValues = $blueprint->fields()->addValues(['faq' => $chosen]);
     /** @var Fields $fields */
     $fields = $withValues->process();
     /** @var Collection<string, mixed> $values */
     $values = $fields->values();
-    $faqs = $values->get('faqs');
+    $faqs = $values->get('faq');
 
     if (! is_array($faqs)) {
         throw new RuntimeException('The FAQ group did not survive processing.');
