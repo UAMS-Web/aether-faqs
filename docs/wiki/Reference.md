@@ -12,12 +12,16 @@ The collections are created without routes, because an FAQ item or list is shown
 
 | Collection | Blueprint | Fields |
 | --- | --- | --- |
-| `faq_items` | `faq_item` | `title` (the question), `answer` (Bard), `faq_list` (entries, limited to `faq_lists`) |
-| `faq_lists` | `faq_list` | `title`, `description` (Bard), `faq_items` (entries, limited to `faq_items`) |
+| `faq_items` | `faq_item` | `title` (the question, required), `answer` (Bard, required), `faq_list` (entries, limited to `faq_lists`) |
+| `faq_lists` | `faq_list` | `title` (required), `description` (Bard), `faq_items` (entries, limited to `faq_items`) |
 
 The add-on serves both blueprints, so a host adds nothing by hand.
 
+The two sides of the relation are kept in step. Saving a list adds it to each item it names and removes it from each item it no longer names, and saving an item does the same for its lists. The other entry is saved without firing events.
+
 ## Configuration
+
+Publish the file with `php artisan vendor:publish --tag=aether-faqs-config`, then set the key in `config/aether-faqs.php`.
 
 | Key | Values | Default | Effect |
 | --- | --- | --- | --- |
@@ -43,7 +47,7 @@ Import the fieldset into the blueprint of any collection that should carry an FA
 | `faq_list` | `mode` is `list` | Selects one FAQ list. Required in List mode. |
 | `title` | `mode` is `ad_hoc` | The heading of the set. |
 | `description` | `mode` is `ad_hoc` | The text shown under the heading. |
-| `faq_items` | `mode` is `ad_hoc` | The chosen FAQ items, in the chosen order. |
+| `faq_items` | `mode` is `ad_hoc` | The chosen FAQ items, in the chosen order. Required in Ad Hoc mode. |
 
 ## Resolving a selected set
 
@@ -72,7 +76,7 @@ The resolver loads only the selected entries, each by id, and runs no query over
 
 When the same question appears more than once on a page, each later copy takes a numeric suffix (`faq-<id>-2`, `faq-<id>-3`), so no two ids match. The numbering starts again for each request.
 
-The first accordion on a page also emits a `style` element that gives every `summary` a visible focus outline (`summary:focus-visible`). A host with a Content Security Policy that blocks inline styles can restyle the same selector in its own stylesheet. A set with no questions renders nothing.
+The first accordion on a page also emits a `style` element that gives the accordion's `summary` elements a visible focus outline (`.aether-faqs summary:focus-visible`). A host with a Content Security Policy that blocks inline styles can restyle the same selector in its own stylesheet. A set with no questions renders nothing.
 
 ## FAQPage structured data
 
@@ -96,7 +100,7 @@ The add-on registers one block, `uamsweb_block_faq`, with `uams-web/aether-page-
 | Field | Handle | Notes |
 | --- | --- | --- |
 | Background Color | `background_color` | The page builder's simple background choices |
-| FAQs | `faqs` | A group holding the `aether-faqs::faq` fieldset, so the stored set is `faqs` |
+| FAQs | `faq` | A group holding the `aether-faqs::faq` fieldset, so the block stores the set under `faq` |
 
 The block's view is `resources/views/page_builder/_uamsweb_block_faq.antlers.html`. It wraps `{{ faqs:accordion :value="faq" }}` in the page builder's block wrapper, so a set with no questions leaves an empty wrapper and no accordion. A site turns the block off by its handle in the page builder's configuration.
 

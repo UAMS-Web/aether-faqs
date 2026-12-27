@@ -9,7 +9,7 @@ This wiki holds the documentation: a walkthrough, a task guide, the reference, a
 
 ## Guides
 
-- [Task guide](Task-guide.md): one task, the steps, and the reference it used.
+- [Task guide](Task-guide.md): create questions and lists, show a set on a page or in the page builder, and describe it to search engines.
 
 ## Troubleshooting
 
@@ -17,7 +17,7 @@ This wiki holds the documentation: a walkthrough, a task guide, the reference, a
 
 ## Reference
 
-- [Reference](Reference.md): every setting, tag, command or permission of one area.
+- [Reference](Reference.md): the command, collections, setting, fieldset, tags and page builder block.
 
 ## Project
 
